@@ -9,9 +9,3 @@
     gem 'ostruct' if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('4')
   end
 end
-
-%w[0.21.0 0.21.0].each do |version|
-  appraise "net-ldap-#{version}" do
-    gem 'net-ldap', "= #{version}"
-  end
-end

@@ -22,7 +22,7 @@ end
 
 # needs to be updated like above when ruby v5 is released
 
-%w[2.22.0 2.22.0].each do |version|
+%w[2.22.0].each do |version|
   appraise "gruf-#{version}" do
     gem 'gruf', "~> #{version}", platform: :mri
   end
