@@ -78,7 +78,7 @@
       groupName: "test dependencies [minor]",
       matchUpdateTypes: ["minor"],
       matchDatasources: ["rubygems"],
-      matchDepTypes: ["testDependency", "appraisedNewest"],
+      matchDepTypes: ["testDependency"],
       schedule: ["before 7am on Monday"],
     },
     {
@@ -91,6 +91,17 @@
       matchDepTypes: ["appraisedOlder"],
       matchUpdateTypes: ["minor", "major"],
       enabled: false,
+    },
+    {
+      description: "When the latest entry in an Appraisals array has a new minor/major, remind maintainer to add an entry and not to replace the current one.",
+      dependencyDashboardCategory: "New minor or major to appraise",
+      matchDepTypes: ["appraisedNewest"],
+      matchUpdateTypes: ["minor", "major"],
+      dependencyDashboardApproval: true,
+      prBodyNotes: [
+        "> [!IMPORTANT]\n> By default, this PR from Renovate _replaces_ the newest version in the Appraisals array. Maintainers: you should instead add the new version as another entry and keep the current one.",
+      ],
+      draftPR: true,
     },
     {
       description: "Separate ruby updates so that patches can be installed after new minor has been released.",
