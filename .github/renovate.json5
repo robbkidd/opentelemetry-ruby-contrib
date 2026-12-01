@@ -72,7 +72,7 @@
       groupName: "test dependencies [minor]",
       matchUpdateTypes: ["minor"],
       matchDatasources: ["rubygems"],
-      matchDepTypes: ["testDependency"],
+      matchDepTypes: ["testDependency", "appraisedNewest"],
       schedule: ["before 7am on Monday"],
     },
     {
@@ -173,11 +173,22 @@
     },
     {
       customType: "regex",
-      description: "Update dependencies in Appraisals",
+      description: "Update the newest version in an Appraisals %w[] array (appears as last entry)",
+      managerFilePatterns: ["**/Appraisals"],
+      matchStrings: [
+        "\\n\\s*?%w\\[([0-9.]+\\s)*(?<depVersion>[0-9.]+)\\].+\\n.+\\n\\s+gem\\s'(?<packageName>.+?)', \"(?:~>|=) #{version}\"",
+      ],
+      datasourceTemplate: "rubygems",
+      versioningTemplate: "ruby",
+      currentValueTemplate: "{{depVersion}}",
+      depTypeTemplate: "appraisedNewest",
+    },
+    {
+      customType: "regex",
+      description: "Update explicit dependencies pinned in Appraisals",
       managerFilePatterns: ["**/Appraisals"],
       matchStrings: [
         "gem\\s'(?<packageName>.+?)',\\s'(?<depVersion>=\\s[0-9.]+)'",
-        "\\n\\s*?%w\\[([0-9.]+\\s)*(?<depVersion>[0-9.]+)\\].+\\n.+\\n\\s+gem\\s'(?<packageName>.+?)', \"(?:~>|=) #{version}\"",
       ],
       datasourceTemplate: "rubygems",
       versioningTemplate: "ruby",
