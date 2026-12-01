@@ -15,6 +15,12 @@
       schedule: ["before 6am every weekday"],
     },
     {
+      description: 'Keep the patch updates of Appraisals entries in the "all [patches]" branch and PR. separateMinorPatch would otherwise prefix the branch with patch-.',
+      matchDepTypes: ["appraisedOlder", "appraisedNewest"],
+      matchUpdateTypes: ["patch"],
+      group: { branchTopic: "all-patches" },
+    },
+    {
       groupName: "infra [minor]",
       matchCategories: ["ci", "docker", "js"],
       matchDepNames: [
@@ -74,6 +80,17 @@
       matchDatasources: ["rubygems"],
       matchDepTypes: ["testDependency", "appraisedNewest"],
       schedule: ["before 7am on Monday"],
+    },
+    {
+      description: "Appraisals list minor versions to test at their latest patch level. Report patch updates in 'all [patches]' separately from minor and major.",
+      matchDepTypes: ["appraisedOlder", "appraisedNewest"], // see customManagers
+      separateMinorPatch: true,
+    },
+    {
+      description: "Patch updates only for older versions in an Appraisals array. Newer minor/major versions are tested by other entries.",
+      matchDepTypes: ["appraisedOlder"],
+      matchUpdateTypes: ["minor", "major"],
+      enabled: false,
     },
     {
       description: "Separate ruby updates so that patches can be installed after new minor has been released.",
@@ -182,6 +199,21 @@
       versioningTemplate: "ruby",
       currentValueTemplate: "{{depVersion}}",
       depTypeTemplate: "appraisedNewest",
+    },
+    {
+      customType: "regex",
+      description: "Update the older versions in an Appraisals %w[] array (all but the last entry)",
+      managerFilePatterns: ["**/Appraisals"],
+      matchStringsStrategy: "recursive",
+      matchStrings: [
+        "%w\\[[0-9. ]+\\].+\\n.+\\n\\s+gem\\s'(?<packageName>.+?)', \"(?:~>|=) #{version}\"",
+        "%w\\[(?:[0-9.]+ )+",
+        "(?<depVersion>[0-9.]+)",
+      ],
+      datasourceTemplate: "rubygems",
+      versioningTemplate: "ruby",
+      currentValueTemplate: "{{depVersion}}",
+      depTypeTemplate: "appraisedOlder",
     },
     {
       customType: "regex",
